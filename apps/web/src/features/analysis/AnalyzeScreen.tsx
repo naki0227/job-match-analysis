@@ -6,6 +6,14 @@ import { AnalysisStatus } from "./AnalysisStatus";
 import { AnalyzeForm } from "./AnalyzeForm";
 import "./analysis.css";
 
+// CSS の reduced-motion 指定は JS の scrollIntoView には効かないので、ここで見る。
+function prefersReducedMotion() {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 type Props = {
   state: AnalysisState;
   onSubmit: (url: string) => void;
@@ -28,7 +36,7 @@ export function AnalyzeScreen({
       const target = statusRef.current;
       if (target && typeof target.scrollIntoView === "function") {
         target.scrollIntoView({
-          behavior: "smooth",
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
           block: "start",
         });
       }
